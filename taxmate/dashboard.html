@@ -1,0 +1,602 @@
+
+<div class="container-fluid py-4">
+    <!-- Header Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h2 text-gradient">Tax Planning Dashboard</h1>
+                <div class="text-muted">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    <span id="current-date">{{ now.strftime('%B %d, %Y') if now else '' }}</span>
+                </div>
+            </div>
+            <p class="text-muted">Smart tax planning and optimization for financial success</p>
+        </div>
+    </div>
+    <link rel="stylesheet" href="dashboard.css">
+
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card stat-income hover-lift">
+                <i class="fas fa-wallet stat-icon"></i>
+                <div class="stat-number" id="stat-income">₹0</div>
+                <div class="stat-label">Annual Income</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-tax hover-lift">
+                <i class="fas fa-file-invoice-dollar stat-icon"></i>
+                <div class="stat-number" id="stat-tax">₹0</div>
+                <div class="stat-label">Tax Liability</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-savings hover-lift">
+                <i class="fas fa-piggy-bank stat-icon"></i>
+                <div class="stat-number" id="stat-savings">₹0</div>
+                <div class="stat-label">Potential Savings</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-home hover-lift">
+                <i class="fas fa-home stat-icon"></i>
+                <div class="stat-number" id="stat-home">₹0</div>
+                <div class="stat-label">Take Home</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Column - Calculator and Recommendations -->
+        <div class="col-lg-8">
+            <!-- Tax Calculator Card -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-calculator"></i>Tax Calculator
+                </div>
+                <div class="card-body">
+                    <form id="taxForm">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Annual Income (₹)</label>
+                                <input type="number" class="form-control" id="income" required 
+                                       placeholder="Enter your annual income">
+                                <div class="form-text">Your total yearly income before taxes</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Age</label>
+                                <input type="number" class="form-control" id="age" value="30" min="18" max="100">
+                                <div class="form-text">Age affects tax slabs and exemptions</div>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Existing Deductions (₹)</label>
+                                <input type="number" class="form-control" id="deductions" value="0" 
+                                       placeholder="80C, 80D, etc.">
+                                <div class="form-text">Total deductions under 80C, 80D, etc.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Tax Regime</label>
+                                <select class="form-select" id="regime">
+                                    <option value="new">New Regime (Default)</option>
+                                    <option value="old">Old Regime (with deductions)</option>
+                                </select>
+                                <div class="form-text">Choose between old and new tax regimes</div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="submit" class="btn btn-primary" id="calculateBtn">
+                                <i class="fas fa-calculator me-2"></i>Calculate Tax
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Results Section -->
+                    <div id="results" class="mt-4" style="display: none;">
+                        <div class="tax-result">
+                            <h5 class="mb-3"><i class="fas fa-chart-bar me-2"></i>Tax Calculation Results</h5>
+                            <div class="row" id="taxDetails">
+                                <!-- Results will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recommendations Card -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-lightbulb"></i>Tax Saving Recommendations
+                </div>
+                <div class="card-body">
+                    <div id="recommendations">
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-info-circle fa-2x mb-3"></i>
+                            <p>Calculate your tax to see personalized recommendations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column - Charts and Tools -->
+        <div class="col-lg-4">
+            <!-- Tax Breakdown Card -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-chart-pie"></i>Tax Breakdown
+                </div>
+                <div class="card-body">
+                    <div class="text-center" id="chartContainer">
+                        <canvas id="taxChart" width="300" height="300"></canvas>
+                    </div>
+                    <div id="chartLegend" class="mt-3">
+                        <!-- Chart legend will be populated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Regime Comparison Card -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-exchange-alt"></i>Regime Comparison
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Compare tax liabilities under both regimes</p>
+                    <button id="compareBtn" class="btn btn-outline-primary w-100 mb-3">
+                        <i class="fas fa-balance-scale me-2"></i>Compare Tax Regimes
+                    </button>
+                    <div id="comparisonResults">
+                        <!-- Comparison results will be populated here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Tools Card -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-tools"></i>Quick Tools
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary" onclick="clearForm()">
+                            <i class="fas fa-broom me-2"></i>Clear Form
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="saveCalculation()">
+                            <i class="fas fa-save me-2"></i>Save Calculation
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="exportToPDF()">
+                            <i class="fas fa-file-pdf me-2"></i>Export to PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Dashboard specific styles */
+    #current-date {
+        font-weight: 600;
+        color: var(--primary);
+    }
+    
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+</style>
+
+<script>
+    // Tax calculation form submission
+    document.getElementById('taxForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        calculateTax();
+    });
+
+    // Calculate tax function
+    function calculateTax() {
+        const btn = document.getElementById('calculateBtn');
+        const originalText = btn.innerHTML;
+        
+        // Show loading state
+        btn.innerHTML = '<span class="loading-spinner"></span> Calculating...';
+        btn.disabled = true;
+        
+        const formData = {
+            income: parseFloat(document.getElementById('income').value),
+            age: parseInt(document.getElementById('age').value),
+            deductions: parseFloat(document.getElementById('deductions').value),
+            regime: document.getElementById('regime').value
+        };
+        
+        // Simulate API call (replace with actual fetch in real implementation)
+        setTimeout(() => {
+            // This is a mock implementation - replace with actual backend call
+            const mockResponse = {
+                success: true,
+                tax_details: calculateMockTax(formData),
+                recommendations: generateMockRecommendations(formData)
+            };
+            
+            displayTaxResults(mockResponse.tax_details);
+            displayRecommendations(mockResponse.recommendations);
+            updateStats(mockResponse.tax_details);
+            updateTaxChart(mockResponse.tax_details);
+            
+            // Reset button
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }, 1000);
+    }
+
+    // Mock tax calculation (replace with actual backend)
+    function calculateMockTax(data) {
+        const { income, age, deductions, regime } = data;
+        let taxableIncome, totalTax;
+        
+        if (regime === 'old') {
+            taxableIncome = Math.max(0, income - Math.min(deductions, 150000) - 50000);
+            totalTax = calculateOldRegimeTax(taxableIncome, age);
+        } else {
+            taxableIncome = income;
+            totalTax = calculateNewRegimeTax(taxableIncome);
+        }
+        
+        return {
+            total_tax: Math.round(totalTax),
+            effective_tax_rate: ((totalTax / income) * 100).toFixed(2),
+            regime: regime,
+            taxable_income: Math.round(taxableIncome),
+            take_home: Math.round(income - totalTax)
+        };
+    }
+
+    function calculateOldRegimeTax(income, age) {
+        let tax = 0;
+        if (income > 1000000) {
+            tax += (income - 1000000) * 0.3;
+            income = 1000000;
+        }
+        if (income > 500000) {
+            tax += (income - 500000) * 0.2;
+            income = 500000;
+        }
+        if (income > 250000) {
+            tax += (income - 250000) * 0.05;
+        }
+        
+        // Senior citizen rebate
+        if (age >= 60) tax = Math.max(0, tax - 5000);
+        if (age >= 80) tax = Math.max(0, tax - 10000);
+        
+        // Cess
+        tax += tax * 0.04;
+        
+        return tax;
+    }
+
+    function calculateNewRegimeTax(income) {
+        if (income <= 700000) return 0;
+        
+        let tax = 0;
+        const slabs = [
+            [300000, 0],
+            [600000, 0.05],
+            [900000, 0.10],
+            [1200000, 0.15],
+            [1500000, 0.20],
+            [Infinity, 0.30]
+        ];
+        
+        let prevSlab = 0;
+        for (const [slab, rate] of slabs) {
+            if (income > prevSlab) {
+                const slabIncome = Math.min(income, slab) - prevSlab;
+                tax += slabIncome * rate;
+                prevSlab = slab;
+            }
+        }
+        
+        // Cess
+        tax += tax * 0.04;
+        
+        return tax;
+    }
+
+    function generateMockRecommendations(data) {
+        const recommendations = [];
+        const { income, age, deductions } = data;
+        
+        if (income > 500000 && deductions < 150000) {
+            recommendations.push({
+                type: 'investment',
+                title: 'Maximize Section 80C',
+                description: 'Invest in ELSS, PPF, or NSC to utilize full ₹1.5L deduction limit',
+                potential_savings: Math.min(150000 - deductions, 150000) * 0.3,
+                priority: 'high'
+            });
+        }
+        
+        if (income > 700000) {
+            recommendations.push({
+                type: 'insurance',
+                title: 'Health Insurance',
+                description: 'Get health insurance for tax benefits under Section 80D (up to ₹25,000)',
+                potential_savings: 7500,
+                priority: 'medium'
+            });
+        }
+        
+        if (income > 1000000) {
+            recommendations.push({
+                type: 'planning',
+                title: 'Tax Regime Optimization',
+                description: 'Consider switching between tax regimes based on your investments',
+                potential_savings: 15000,
+                priority: 'high'
+            });
+        }
+        
+        return recommendations;
+    }
+
+    // Display tax calculation results
+    function displayTaxResults(taxDetails) {
+        const resultsDiv = document.getElementById('results');
+        const taxDetailsDiv = document.getElementById('taxDetails');
+        
+        taxDetailsDiv.innerHTML = `
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <strong>Total Tax:</strong>
+                    <div class="h4 text-warning">₹${taxDetails.total_tax.toLocaleString()}</div>
+                </div>
+                <div class="mb-3">
+                    <strong>Effective Tax Rate:</strong>
+                    <div class="h5">${taxDetails.effective_tax_rate}%</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <strong>Take Home Salary:</strong>
+                    <div class="h4 text-success">₹${taxDetails.take_home.toLocaleString()}</div>
+                </div>
+                <div class="mb-3">
+                    <strong>Tax Regime:</strong>
+                    <span class="badge bg-primary">${taxDetails.regime.toUpperCase()}</span>
+                </div>
+            </div>
+        `;
+        
+        resultsDiv.style.display = 'block';
+    }
+
+    // Display tax saving recommendations
+    function displayRecommendations(recommendations) {
+        const recDiv = document.getElementById('recommendations');
+        
+        if (recommendations.length === 0) {
+            recDiv.innerHTML = `
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-check-circle fa-2x mb-3 text-success"></i>
+                    <p>Great! You're utilizing most tax-saving options.</p>
+                </div>
+            `;
+            return;
+        }
+        
+        recDiv.innerHTML = recommendations.map(rec => `
+            <div class="recommendation-card recommendation-${rec.priority}">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="mb-2">${rec.title}</h6>
+                        <p class="mb-2 text-muted">${rec.description}</p>
+                        <small class="text-success">
+                            <i class="fas fa-rupee-sign me-1"></i>
+                            Potential Savings: ₹${Math.round(rec.potential_savings).toLocaleString()}
+                        </small>
+                    </div>
+                    <span class="badge ${
+                        rec.priority === 'high' ? 'bg-danger' : 
+                        rec.priority === 'medium' ? 'bg-warning' : 'bg-success'
+                    }">
+                        ${rec.priority.toUpperCase()}
+                    </span>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Update stats cards
+    function updateStats(taxDetails) {
+        const income = parseFloat(document.getElementById('income').value);
+        document.getElementById('stat-income').textContent = `₹${income.toLocaleString()}`;
+        document.getElementById('stat-tax').textContent = `₹${taxDetails.total_tax.toLocaleString()}`;
+        document.getElementById('stat-home').textContent = `₹${taxDetails.take_home.toLocaleString()}`;
+        
+        // Calculate potential savings (simplified)
+        const savings = taxDetails.regime === 'new' ? 
+            Math.round(taxDetails.total_tax * 0.15) : 
+            Math.round(taxDetails.total_tax * 0.10);
+        document.getElementById('stat-savings').textContent = `₹${savings.toLocaleString()}`;
+    }
+
+    // Update tax chart
+    function updateTaxChart(taxDetails) {
+        const ctx = document.getElementById('taxChart').getContext('2d');
+        const income = parseFloat(document.getElementById('income').value);
+        const otherDeductions = income - taxDetails.take_home - taxDetails.total_tax;
+        
+        // Destroy existing chart if it exists
+        if (window.taxChartInstance) {
+            window.taxChartInstance.destroy();
+        }
+        
+        window.taxChartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Take Home', 'Tax Paid', 'Other Deductions'],
+                datasets: [{
+                    data: [taxDetails.take_home, taxDetails.total_tax, otherDeductions],
+                    backgroundColor: ['#28a745', '#dc3545', '#6c757d'],
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.raw;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = Math.round((value / total) * 100);
+                                return `${label}: ₹${value.toLocaleString()} (${percentage}%)`;
+                            }
+                        }
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+    }
+
+    // Regime comparison
+    document.getElementById('compareBtn').addEventListener('click', function() {
+        const income = parseFloat(document.getElementById('income').value);
+        const age = parseInt(document.getElementById('age').value);
+        const deductions = parseFloat(document.getElementById('deductions').value);
+        
+        if (!income) {
+            alert('Please enter your income first');
+            return;
+        }
+        
+        const oldRegime = calculateMockTax({ income, age, deductions, regime: 'old' });
+        const newRegime = calculateMockTax({ income, age, deductions, regime: 'new' });
+        
+        displayRegimeComparison(oldRegime, newRegime);
+    });
+
+    function displayRegimeComparison(oldRegime, newRegime) {
+        const comparisonDiv = document.getElementById('comparisonResults');
+        const betterRegime = oldRegime.total_tax < newRegime.total_tax ? 'Old' : 'New';
+        const savings = Math.abs(oldRegime.total_tax - newRegime.total_tax);
+        
+        comparisonDiv.innerHTML = `
+            <div class="regime-comparison">
+                <div class="text-center mb-3">
+                    <h6 class="mb-2">Better Regime: ${betterRegime}</h6>
+                    <div class="h4 text-warning">₹${savings.toLocaleString()}</div>
+                    <small>Potential Savings</small>
+                </div>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="fw-bold">Old Regime</div>
+                        <div class="h5">₹${oldRegime.total_tax.toLocaleString()}</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="fw-bold">New Regime</div>
+                        <div class="h5">₹${newRegime.total_tax.toLocaleString()}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Utility functions
+    function clearForm() {
+        document.getElementById('taxForm').reset();
+        document.getElementById('results').style.display = 'none';
+        document.getElementById('recommendations').innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-info-circle fa-2x mb-3"></i>
+                <p>Calculate your tax to see personalized recommendations</p>
+            </div>
+        `;
+        resetStats();
+    }
+
+    function resetStats() {
+        document.getElementById('stat-income').textContent = '₹0';
+        document.getElementById('stat-tax').textContent = '₹0';
+        document.getElementById('stat-savings').textContent = '₹0';
+        document.getElementById('stat-home').textContent = '₹0';
+        
+        if (window.taxChartInstance) {
+            window.taxChartInstance.destroy();
+            document.getElementById('chartContainer').innerHTML = '<canvas id="taxChart" width="300" height="300"></canvas>';
+        }
+    }
+
+    function saveCalculation() {
+        alert('Calculation saved! (This would connect to backend in production)');
+    }
+
+    function exportToPDF() {
+        alert('Exporting to PDF... (This would generate PDF in production)');
+    }
+
+    // Initialize date
+    document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+</script>
+{% endblock %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaxMate - Smart Tax Planner</title>
+    
+    <!-- 1. Bootstrap CSS (Required for grid and cards) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- 2. FontAwesome (Required for icons) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- 3. YOUR CUSTOM CSS (Links to static/css/style.css) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-3 shadow-sm">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fas fa-coins me-2"></i>TaxMate
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content Block (Dashboard loads here) -->
+    {% block content %}{% endblock %}
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Chart.js (Required for the donut chart) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</body>
+</html>
